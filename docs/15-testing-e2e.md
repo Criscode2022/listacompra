@@ -4,7 +4,7 @@ title: Testing · e2e
 
 # Testing · e2e
 
-Este repo **no** incluye Playwright. Los recorridos de la app los cubren 9 flujos de [Maestro](https://maestro.dev) en `.maestro/`, que usan la lista en Chromium como una persona, en local.
+Este repo **no** incluye Playwright. Los recorridos de la app los cubren 9 flujos de [Maestro](https://maestro.dev) en `.maestro/`, que usan la lista en Chromium como una persona, en local y en CI.
 
 | Flujo | Comprueba |
 |-------|-----------|
@@ -21,15 +21,15 @@ Este repo **no** incluye Playwright. Los recorridos de la app los cubren 9 flujo
 ```bash
 npm start                # en :4200
 maestro test .maestro/   # los 9 flujos
+maestro test --headless --screen-size 1280x1400 .maestro/   # igual que CI, sin ventana
 ```
 
-Borrar un solo producto pide doble clic en su ✕, y el driver web de Maestro manda un doble toque como dos clics sueltos, que nunca disparan `dblclick`: ese camino no está cubierto.
+Borrar un solo producto pide doble clic en su ✕, y el driver web de Maestro manda un doble toque (`doubleTapOn`) como dos clics sueltos, a 100 ms, que nunca disparan `dblclick`: ese camino no está cubierto.
 
 Los agentes tienen además el servidor MCP de Maestro (`maestro` en `.mcp.json`), que arranca `scripts/maestro-mcp.mjs`: inspecciona la pantalla, corre un flujo y ayuda a escribir los nuevos. El script busca Java y el CLI, porque Maestro no arranca sin `JAVA_HOME`.
 
-## Por qué no está en CI
+## En CI
 
-- La persistencia crítica (load / toggle / delete / clear) ya está en Karma.
-- Los flujos necesitan el servidor de desarrollo y Chromium, y tardan unos 8 minutos; Maestro web sigue en beta.
+El job `maestro` de `ci.yml` instala Java y Maestro 2.12.1, arranca `npm start` y corre los 9 flujos en Chromium headless, en una ventana de 1280×1400. Si un flujo falla, sube sus capturas y logs como artefacto `maestro-debug` ([CI](./16-testing-ci.md)).
 
-Comprobado el 18 de noviembre de 2026: los 9 flujos pasan en local. CI verde = lint + unit + build.
+Comprobado el 10 de diciembre de 2026: los 9 flujos pasan en local, con ventana y headless.

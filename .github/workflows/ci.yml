@@ -39,3 +39,62 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+  maestro:
+    name: Maestro browser flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      MAESTRO_VERSION: 2.12.1
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Start the app
+        run: |
+          npm start > dev-server.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:4200/ && exit 0
+            sleep 2
+          done
+          cat dev-server.log
+          exit 1
+
+      # CI has no screen, so Chromium runs headless, at the window size the flows are checked at.
+      - name: Run the Maestro flows
+        run: maestro test --headless --screen-size 1280x1400 .maestro/
+
+      - name: Upload Maestro screenshots and logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-debug
+          path: |
+            ~/.maestro/tests
+            dev-server.log
+          retention-days: 7

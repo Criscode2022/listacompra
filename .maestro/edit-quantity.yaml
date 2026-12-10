@@ -21,12 +21,14 @@ tags:
     childOf:
       id: "Lista de la compra"
 
-# The badge sits just right of the row's delete button. Matching that way skips the sidebar's
-# counters, which also read "1".
+# The badge sits just right of the row's delete button, below the search box. Matching that way
+# skips the sidebar's counters and the category chip's count, which also read "1" (in a wider
+# window the chip row lies right of the delete button too).
 - tapOn:
     text: '\s*1'
     rightOf:
       id: "Doble click para eliminar"
+    below: "Buscar producto.*"
 - assertVisible: "Editar cantidad"
 - tapOn:
     text: '\s*Cancelar\s*'
@@ -43,6 +45,7 @@ tags:
     text: '\s*1'
     rightOf:
       id: "Doble click para eliminar"
+    below: "Buscar producto.*"
 - assertVisible: "Editar cantidad"
 # Clicking the input puts the caret after its value, so eraseText clears it.
 - tapOn:
